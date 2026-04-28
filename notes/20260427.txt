@@ -1,0 +1,6 @@
+
+# https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25_1hr.pl
+#
+# Europe bounds
+# UL 83.65066718511426, -9.12527608441745
+# LR 38.637143908122596, -169.437841376574
