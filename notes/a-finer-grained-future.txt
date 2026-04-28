@@ -1,0 +1,13 @@
+Q: Is finer-grained gridded weather data available globally than 0.25 degrees (as provided by the service in the link)?
+
+A: Yes, it is.
+
+While the historic open NOMADS download portal cleanly hosts the .25 (quarter degree) uniform distribution for legacy compatibility and size reduction, actual models are finer:
+
+1. NOAA's GFS Native Resolution: The underlying NCEP GFS model actually runs on a ~13 km global grid (roughly 0.125 degrees). NOAA makes this raw 0.125-degree GRIB data available via cloud data-sharing platforms like AWS S3 and Azure Open Datasets rather than directly exposing the subset filter logic (like with 0.25) because the sheer data volume of hitting filter subsets on .125 models historically crashes their older NOMADS operational web servers.
+
+2. ECMWF (European Centre for Medium-Range Weather Forecasts): Historically hailed as the most accurate global model, ECMWF's IFS (Integrated Forecasting System) runs at a global native resolution of ~9 km. They've recently shifted to an open data policy and you can obtain their 0.4° or 0.25° subsets easily, but their highest fidelity core global operational data is 0.1°.
+
+3. DWD ICON (German Weather Service): ICON runs an open non-hydrostatic global model at roughly ~13 km.
+
+*(Note: Data for localized continents gets much finer. For instance, NOAA's HRRR (High-Resolution Rapid Refresh) operates at a 3 km grid over the contiguous United States, but it does not cover the globe.)*
