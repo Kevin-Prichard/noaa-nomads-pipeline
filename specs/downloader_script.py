@@ -38,13 +38,13 @@ class ProvideCLIOptionsViaArgParse(Req):
 
 class ValidateKeysInArgParse(Feat):
     """Enforce strict validation for the --params and --levels arguments.
-    Provide a `validate_key` argument type function mapped using 
+    Provide a `validate_key` argument type function mapped using
     `functools.partial` to parse_args variables. If the value isn't 'all', verify
     it exists in the corresponding Dictionary's keys, or raise an argparse.ArgumentTypeError."""
 
 class DisplayDictionariesDynamically(Feat):
-    """Provide a custom argparse.Action class 'ShowDictAction' for the --show-params 
-    and --show-levels commands. When executing, the script avoids `required` arguments, 
+    """Provide a custom argparse.Action class 'ShowDictAction' for the --show-params
+    and --show-levels commands. When executing, the script avoids `required` arguments,
     loads os.get_terminal_size().columns, and formats the active Dictionary (key: value)
     alphabetically down evenly distributed dynamic columns to stdout, immediately following up with sys.exit(0)."""
 
