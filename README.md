@@ -62,4 +62,4 @@ While the historic open NOMADS download portal cleanly hosts the .25 (quarter de
 I will be experimenting with these sources in the near future.
 
 ### Are you affiliated with NOAA or NASA?
-No.  I am a researcher designing drone navigation infrastructure, have found these datasets useful in the past, and am experimenting with them presently.  I am grateful to NOAA and NASA for continuing to maintain these invaluable environmental prediction systems.
+No.  I am a researcher, developing drone navigation infrastructure, have found these datasets useful in the past, and am experimenting with them presently for newer purposes.  I am grateful to NOAA and NASA for continuing to maintain these invaluable environmental prediction systems.  I'm just paying it forward with this repo a tiny bit.
