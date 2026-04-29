@@ -24,15 +24,29 @@ class ProvideCLIOptionsViaArgParse(Req):
     for both --cycle and --file (in which case more than one URL is generated)
     - Available Data Dates, as -d and --date: daily dates from today back nine days can be accepted as "today", and "today-1" to "today-9"
     - Cycle: -c and --cycle: one or more of- 00, 06, 12, 18 -providing the "t00z", "t06z" component of the filename (defaults to 00)
-    - File: -f and --file: one or more of- interval-file number, i.e. f000, f003, ... f384, starting from 0 and skipping every 3 up to 384. Ranges may be specified, e.g. 0-384.
+    - File: -f and --file: one or more of- interval-file number, i.e. f000, f003, ... f384, starting from 0 and skipping every 3 up to 384. Ranges may be specified, e.g. 0-384, optionally with a step following a comma like 0-384,6. The step must be a multiple of 3.
     - Available Files: not an argparse option but concatenated from the parameters
     - Subdirectory: -s and --subdir, defaults to 'atmos'
-    - Parameters: -p and --params, either 'all', or one or more of the keys from dict variable Parameters.NCEP_GFS_PARAMS
-    - Levels: -l and --levels, either 'all', or one or more of the keys from the dict variable Levels.NCEP_GFS_LEVELS
+    - Parameters: -p and --params, either 'all', or one or more of the keys from dict variable Parameters.NCEP_GFS_PARAMS. These must be heavily validated during argparse.
+    - Levels: -l and --levels, either 'all', or one or more of the keys from the dict variable Levels.NCEP_GFS_LEVELS. These must be heavily validated during argparse.
     - Subregion: -b and --bbox, floats for top_latitude, left_longitude, right_longitude, bottom_latitude
     - Output folder: -o and --output folder where data will be downloaded by curl
     - URL only: -u and -url-only to only return the URL(s) to stdout newline delimited, rather than perform the curl requests
+    - Show Params: --show-params to print the available parameter options keys and values as columns formatting cleanly to os.get_terminal_size()
+    - Show Levels: --show-levels to print the available levels options keys and values as columns formatting cleanly to os.get_terminal_size()
     """
+
+class ValidateKeysInArgParse(Feat):
+    """Enforce strict validation for the --params and --levels arguments.
+    Provide a `validate_key` argument type function mapped using 
+    `functools.partial` to parse_args variables. If the value isn't 'all', verify
+    it exists in the corresponding Dictionary's keys, or raise an argparse.ArgumentTypeError."""
+
+class DisplayDictionariesDynamically(Feat):
+    """Provide a custom argparse.Action class 'ShowDictAction' for the --show-params 
+    and --show-levels commands. When executing, the script avoids `required` arguments, 
+    loads os.get_terminal_size().columns, and formats the active Dictionary (key: value)
+    alphabetically down evenly distributed dynamic columns to stdout, immediately following up with sys.exit(0)."""
 
 class OutputParamsUsingDictValues(Feat):
     """When the params are parsed and accepted, log them with logger.info, and
