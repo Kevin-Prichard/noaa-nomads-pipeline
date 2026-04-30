@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from osgeo import gdal
+from osgeo import gdal, gdalconst
 
 # from src.ncep_gfs_levels import NCEP_GFS_LEVELS
 # from src.ncep_gfs_params import NCEP_GFS_PARAMS
@@ -75,7 +75,12 @@ def grib2vrt(input_pattern: str, output_path: Path, output_vrt: Path,
                 f"Extracting params {params} levels {levels} from {filepath} "
                 f"(Bands {target_band_indices}) -> {out_tif}")
 
-            gdal.Translate(str(out_tif), ds, bandList=target_band_indices)
+            # On-the-fly conversion to Float32 to slash byte sizes.
+            # You can also test gdalconst.GDT_Float16 for even more aggressive size reduction
+            gdal.Translate(
+                str(out_tif), ds, bandList=target_band_indices,
+                outputType=gdalconst.GDT_Float32
+            )
             intermediate_tiffs.append(str(out_tif))
             ds = None  # Close dataset
 
@@ -84,9 +89,10 @@ def grib2vrt(input_pattern: str, output_path: Path, output_vrt: Path,
         vrt_ds = gdal.BuildVRT(str(output_vrt), intermediate_tiffs, separate=True)
 
         # 5. Translate VRT to a Cloud-Optimized GeoTIFF
+        # PREDICTOR=3 is highly optimized for floating-point DEFLATE compression
         print(f"Generating final COG...{output_path}")
         gdal.Translate(str(output_path), vrt_ds, format="COG",
-                       creationOptions=["COMPRESS=DEFLATE"])
+                       creationOptions=["COMPRESS=DEFLATE", "PREDICTOR=3"])
 
         vrt_ds = None  # Close and flush to disk
         print(f"Done! Output to {output_path}")
