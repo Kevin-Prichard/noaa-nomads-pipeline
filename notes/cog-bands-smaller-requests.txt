@@ -1,0 +1,102 @@
+ai came up with this compression incantation-
+
+gdal_translate -of GTiff \
+  -co INTERLEAVE=BAND \
+  -co COMPRESS=DEFLATE \
+  -co PREDICTOR=3 \
+  -co TILED=YES \
+  -co BLOCKXSIZE=256 \
+  -co BLOCKYSIZE=256 \
+  /callisto/thucy/pipeline/output/ru-20260428-16d-v3.tif \
+  /callisto/thucy/pipeline/output/ru-20260428-16d-v4.tif \
+  && echo "gdal_translate done" \
+  && gdaladdo -r average /callisto/thucy/pipeline/output/ru-20260428-16d-v4.tif 2 4 8 16 \
+  && echo "gdaladdo done"
+
+
+cp /callisto/thucy/pipeline/output/ru-20260428-16d-v4.tif /callisto/thucy/pipeline/output/ru-20260428-16d-v4-1.tif
+gdaladdo -r gaussian /callisto/thucy/pipeline/output/ru-20260428-16d-v4-1.tif 2 4 8 16
+
+man gdaladdo
+
+nearest: applies a nearest neighbour (simple sampling) resampler
+average:  computes  the  average  of  all  non-NODATA contributing pixels. Starting with GDAL 3.1, this is a weighted average taking into account properly the weight of source pixels not contributing fully to the target pixel.
+rms: computes the root mean squared / quadratic mean of all non-NODATA contributing pixels (GDAL >= 3.3)
+bilinear: applies a bilinear convolution kernel.
+gauss: applies a Gaussian kernel before computing the overview, which can lead to better results than simple averaging in e.g case of sharp edges with high contrast or noisy patterns. The advised level values should be 2, 4, 8, ...  so that a 3x3 resampling Gaussian kernel is selected.
+cubic: applies a cubic convolution kernel.
+cubicspline: applies a B-Spline convolution kernel.
+lanczos: applies a Lanczos windowed sinc convolution kernel.
+average_magphase: averages complex data in mag/phase space.
+mode: selects the value which appears most often of all the sampled points.
+gaussian cog://http://thucy.mycrap.xyz/tiles/v4-1.tif?band=1&colormap=plasma
+
+# /callisto/thucy/pipeline/output/ru-20260428-16d-v4.1-${mode}.tif
+
+MODE_FILE="/callisto/thucy/pipeline/etc/gdaladdo-modes.txt"
+SOURCE="/callisto/thucy/pipeline/output/ru-20260428-16d-v4.tif"
+for mode in $( awk -F: '{print $1}' $MODE_FILE ); do
+  TARGET="/callisto/thucy/pipeline/output/ru-20260428-16d-v4.1-${mode}.tif"
+  cp $SOURCE $TARGET
+  echo -n "Copying and ${mode}izing $TARGET... "
+  gdaladdo -r ${mode} $TARGET 2 4 8 16
+done
+
+
+index011.html displays a dialog box with lat, lon, altitude, "Base Map" dropdown, and the "Data Overlay" section which includes an on/off switch labeled "Show", an opacity slider, and a "Data URL" form text input field.
+
+Remove the "Show" on/off field, retain the opacity slider, and retaining the functionality of the original underlying code responding to the "Data Overlay" elements, replace the "Data URL" field with a new SELECT dropdown, which will be populated with OPTIONS based on the JSON list of objects below. 
+
+Whenever the active SELECT dropdown OPTION is changed, the underlying data overlay code will receive the new URL, and display from it.  The internal variable or parameter corresponding to "Show" on/off will be always true.
+
+[{
+    "name": "original",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1.tif?band=1&colormap=plasma"
+},{
+    "name": "weighted average",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-average.tif?band=1&colormap=plasma"
+},{
+    "name": "nearest neighbor",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-nearest.tif?band=1&colormap=plasma"
+},{
+    "name": "bilinear",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-bilinear.tif?band=1&colormap=plasma"
+},{
+    "name": "cubic",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-cubic.tif?band=1&colormap=plasma"
+},{
+    "name": "cubic spline",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-cubicspline.tif?band=1&colormap=plasma"
+},{
+    "name": "lanczos",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-lanczos.tif?band=1&colormap=plasma"
+},{
+    "name": "gauss",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-gauss.tif?band=1&colormap=plasma"
+},{
+    "name": "mode (most common value)",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-mode.tif?band=1&colormap=plasma"
+},{
+    "name": "average magphase (complex plane avg of mag/phase",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-average_magphase.tif?band=1&colormap=plasma"
+},{
+    "name": "rms (root mean squared)",
+    "value": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-rms.tif?band=1&colormap=plasma"
+}]
+
+
+
+{
+    "name": "original",
+    "url": "cog://http://thucy.mycrap.xyz/tiles/ru-20260428-16d-v4.1-.tif?band=1&colormap=plasma
+}]
+
+output/ru-20260428-16d-v4.1-average.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-bilinear.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-cubicspline.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-cubic.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-gauss.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-lanczos.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-mode.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-nearest.tif?band=1&colormap=plasma
+output/ru-20260428-16d-v4.1-rms.tif?band=1&colormap=plasma
